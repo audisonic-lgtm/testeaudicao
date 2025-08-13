@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Teste de Audição Online — Audisonic</title>
+  <meta name="description" content="Teste de audição online (triagem). Use fones de ouvido em local silencioso. Não substitui avaliação com fonoaudiólogo." />
+  <style>
+    :root{
+      --brand:#D80027; /* vermelho Audisonic */
+      --brand-dark:#b1001f;
+      --ink:#0f172a;
+      --muted:#64748b;
+      --bg:#fff;
+      --card:#f8fafc;
+      --ok:#16a34a;
+      --warn:#eab308;
+      --error:#dc2626;
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial;background:var(--bg);color:var(--ink)}
+    a{color:var(--brand);text-decoration:none}
+    .container{max-width:980px;margin:0 auto;padding:24px}
+    header{position:sticky;top:0;z-index:10;background:#ffffffcc;backdrop-filter:saturate(180%) blur(8px);border-bottom:1px solid #e2e8f0}
+    header .bar{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:12px 24px}
+    .logo{display:flex;align-items:center;gap:10px;font-weight:800}
+    .logo .mark{width:36px;height:36px;border-radius:50%;background:var(--brand);display:grid;place-items:center;color:#fff;font-weight:900}
+    .cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:var(--brand);color:#fff;border:0;cursor:pointer;font-weight:700}
+    .cta:hover{background:var(--brand-dark)}
+
+    .hero{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:center;padding:28px 24px 8px}
+    .hero .card{background:var(--card);border:1px solid #e2e8f0;border-radius:var(--radius);padding:20px}
+    .badge{display:inline-block;font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;background:#fee2e2;color:#991b1b;letter-spacing:.02em}
+    h1{margin:.2em 0 .4em;font-size:34px;line-height:1.15}
+    .muted{color:var(--muted)}
+    .list{margin:12px 0 0;padding-left:18px}
+
+    .stepper{display:grid;gap:18px;margin-top:18px}
+    .step{background:var(--card);border:1px solid #e2e8f0;border-radius:var(--radius);padding:20px}
+    .step h2{margin:0 0 10px;font-size:22px}
+    .controls{display:flex;flex-wrap:wrap;gap:10px}
+    .btn{padding:10px 14px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font-weight:700}
+    .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+    .btn.primary:hover{background:var(--brand-dark)}
+    .btn.ghost{background:#fff}
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+    .kbd{display:inline-flex;align-items:center;justify-content:center;border:1px solid #cbd5e1;border-bottom-width:2px;border-radius:8px;padding:3px 8px;font-weight:700;background:#fff}
+    .progress{height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden}
+    .progress > i{display:block;height:100%;width:0;background:var(--brand);transition:width .4s ease}
+
+    .result{display:grid;gap:10px}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;font-weight:700}
+    .pill.ok{background:#dcfce7;color:#166534}
+    .pill.warn{background:#fef9c3;color:#854d0e}
+    .pill.error{background:#fee2e2;color:#991b1b}
+
+    .card{background:var(--card);border:1px solid #e2e8f0;border-radius:var(--radius);padding:16px}
+    footer{margin:48px 0 24px;color:var(--muted)}
+
+    .consent{position:fixed;inset:auto 12px 12px 12px;display:grid;gap:12px;background:#0b1220;color:#e5e7eb;border:1px solid #334155;border-radius:16px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+    .consent .row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    .consent .actions{display:flex;gap:10px}
+
+    @media (max-width:900px){
+      .hero{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <div class="logo"><span class="mark">Au</span> <span>Audisonic — Teste de Audição</span></div>
+      <button class="cta" id="ctaStart">Fazer o teste agora</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <span class="badge">Triagem online — 3 a 5 minutos</span>
+        <h1>Ouvir bem começa aqui.</h1>
+        <p class="muted">Faça um teste rápido com fones de ouvido em local silencioso. Este teste é uma <strong>triagem</strong> e não substitui avaliação com fonoaudiólogo.</p>
+        <ul class="list">
+          <li>Calibração de volume e confiabilidade dos fones</li>
+          <li>Detecção de tons (500 Hz, 1 kHz, 2 kHz e 4 kHz)</li>
+          <li>Resultado imediato e orientações</li>
+        </ul>
+        <div style="margin-top:16px" class="controls">
+          <button class="btn primary" id="startTop">Começar agora</button>
+          <a class="btn ghost" href="#faq">Dúvidas frequentes</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="progress" aria-label="Progresso"><i id="bar"></i></div>
+        <div class="stepper" id="steps"></div>
+      </div>
+    </section>
+
+    <section class="card" id="lead" style="display:none;margin-top:18px">
+      <h3>Quer receber o resultado por e-mail/WhatsApp?</h3>
+      <p class="muted">Opcional. Usaremos seus dados apenas para retornar o contato sobre seu resultado e próximos passos.</p>
+      <form id="leadForm">
+        <div style="display:grid;gap:10px;grid-template-columns:1fr 1fr;max-width:620px">
+          <input name="nome" required placeholder="Seu nome" style="padding:12px;border:1px solid #cbd5e1;border-radius:12px">
+          <input name="contato" required placeholder="WhatsApp ou e-mail" style="padding:12px;border:1px solid #cbd5e1;border-radius:12px">
+        </div>
+        <div class="controls" style="margin-top:10px">
+          <button class="btn primary" type="submit">Enviar</button>
+          <button class="btn" type="button" id="skipLead">Agora não</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="faq" style="margin-top:30px" class="card">
+      <h3>Perguntas frequentes</h3>
+      <details open><summary><strong>Este é um exame médico?</strong></summary>
+        <p>Não. É uma triagem educativa para indicar se você <em>pode</em> ter alteração auditiva. O diagnóstico deve ser feito presencialmente com fonoaudiólogo e/ou otorrinolaringologista.</p>
+      </details>
+      <details><summary><strong>Preciso de fones?</strong></summary>
+        <p>Sim. Use fones de boa qualidade em local silencioso. Ajuste o volume para confortável durante a calibração.</p>
+      </details>
+      <details><summary><strong>Meus dados são compartilhados?</strong></summary>
+        <p>Somente se você optar por enviar seus dados no formulário acima. Consulte nossa Política de Privacidade.</p>
+      </details>
+    </section>
+
+    <footer>
+      <p class="muted">© <span id="year"></span> Audisonic. Triagem online. Não substitui avaliação clínica.</p>
+    </footer>
+  </main>
+
+  <!-- Banner de consentimento simples (LGPD/GDPR) -->
+  <aside class="consent" id="consent" hidden>
+    <div class="row">
+      <div>
+        <strong>Cookies e privacidade</strong>
+        <p class="muted" style="margin:6px 0 0">Usamos cookies essenciais para lembrar seu progresso no teste. Leia nossa Política de Privacidade.</p>
+      </div>
+      <div class="actions">
+        <button class="btn" id="decline">Recusar</button>
+        <button class="btn primary" id="accept">Aceitar</button>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+  // ===== Utilidades =====
+  const $ = (q, el=document) => el.querySelector(q)
+  const $$ = (q, el=document) => [...el.querySelectorAll(q)]
+  const state = {
+    accepted:false,
+    started:false,
+    stepIndex:0,
+    answers:[],
+    ctx:null,
+    masterGain:null,
+    volume:0.15, // valor padrão confortável
+    log:[],
+  }
+
+  const stepsEl = $('#steps')
+  const barEl = $('#bar')
+
+  const STEPS = [
+    {
+      key:'intro',
+      title:'1) Instruções',
+      html:`<p>Coloque seus <strong>fones de ouvido</strong>, fique em um local silencioso e feche apps com sons. O teste leva cerca de 3–5 minutos.</p>
+            <div class="controls"><button class="btn primary" data-next>Continuar</button></div>`
+    },
+    {
+      key:'calib',
+      title:'2) Calibração de volume',
+      html:`<p>Ajuste o volume do dispositivo até o ruído ficar <em>confortável</em> – nem alto, nem baixo.</p>
+            <div class="controls">
+              <button class="btn" data-playnoise>▶ Reproduzir ruído rosa</button>
+              <button class="btn" data-stopnoise>⏹ Parar</button>
+              <button class="btn primary" data-next>Volume ajustado</button>
+            </div>`
+    },
+    {
+      key:'tones',
+      title:'3) Detecção de tons',
+      html:`<p>Você ouvirá breves <strong>tons</strong> em diferentes frequências. Após cada tom, responda se <em>ouviu</em> ou <em>não ouviu</em>.</p>
+            <div id="toneBox" class="card" style="display:grid;gap:10px">
+              <div class="muted">Frequência atual: <strong id="freqLabel">—</strong></div>
+              <div class="controls">
+                <button class="btn" id="btnTone">▶ Tocar tom</button>
+                <button class="btn" id="btnAgain" disabled>Repetir</button>
+              </div>
+              <div class="controls">
+                <button class="btn" id="heard" disabled>Ouvi</button>
+                <button class="btn" id="noheard" disabled>Não ouvi</button>
+              </div>
+            </div>`
+    },
+    {
+      key:'result',
+      title:'Resultado',
+      html:`<div class="result">
+              <div id="badge"></div>
+              <div id="summary"></div>
+              <div class="controls">
+                <button class="btn primary" id="agendar">Agendar avaliação presencial</button>
+                <button class="btn" id="refazer">Refazer</button>
+              </div>
+            </div>`
+    }
+  ]
+
+  // ===== Áudio (Web Audio API) =====
+  function ensureAudio(){
+    if(!state.ctx){
+      const Ctx = window.AudioContext || window.webkitAudioContext
+      state.ctx = new Ctx()
+      state.masterGain = state.ctx.createGain()
+      state.masterGain.gain.value = state.volume
+      state.masterGain.connect(state.ctx.destination)
+    }
+  }
+
+  function playPinkNoise(){
+    ensureAudio()
+    const bufferSize = 2 * state.ctx.sampleRate
+    const noiseBuffer = state.ctx.createBuffer(1, bufferSize, state.ctx.sampleRate)
+    const output = noiseBuffer.getChannelData(0)
+    let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0
+    for (let i=0;i<bufferSize;i++){
+      const white = Math.random()*2-1
+      b0 = 0.99886*b0 + white*0.0555179
+      b1 = 0.99332*b1 + white*0.0750759
+      b2 = 0.96900*b2 + white*0.1538520
+      b3 = 0.86650*b3 + white*0.3104856
+      b4 = 0.55000*b4 + white*0.5329522
+      b5 = -0.7616*b5 - white*0.0168980
+      output[i] = b0+b1+b2+b3+b4+b5+b6*0.5362
+      output[i] *= 0.11
+      b6 = white*0.115926
+    }
+    const whiteNoise = state.ctx.createBufferSource()
+    whiteNoise.buffer = noiseBuffer
+    whiteNoise.loop = true
+    const g = state.ctx.createGain()
+    g.gain.value = 0.6
+    whiteNoise.connect(g).connect(state.masterGain)
+    whiteNoise.start()
+    return {stop:()=>whiteNoise.stop()}
+  }
+
+  function playTone(freq=1000, seconds=1.0, level=1){
+    ensureAudio()
+    const o = state.ctx.createOscillator()
+    const g = state.ctx.createGain()
+    o.type = 'sine'
+    o.frequency.value = freq
+    // level 1,2,3 = -6, -12, -18 dB aprox
+    const gain = level===1?0.25: level===2?0.15: 0.08
+    g.gain.setValueAtTime(0.0001, state.ctx.currentTime)
+    g.gain.exponentialRampToValueAtTime(gain, state.ctx.currentTime+0.05)
+    o.connect(g).connect(state.masterGain)
+    o.start()
+    o.stop(state.ctx.currentTime + seconds)
+  }
+
+  // ===== Lógica do teste =====
+  const FREQS = [500, 1000, 2000, 4000]
+  let freqIdx = 0
+  let levelIdx = 0 // 0..2 (do mais fácil ao mais difícil)
+
+  function mountSteps(){
+    stepsEl.innerHTML = ''
+    STEPS.forEach((s,i)=>{
+      const el = document.createElement('section')
+      el.className='step'
+      el.dataset.key=s.key
+      el.innerHTML = `<h2>${s.title}</h2>` + s.html
+      stepsEl.appendChild(el)
+    })
+    updateProgress()
+    bindStepHandlers()
+  }
+
+  function updateProgress(){
+    const n = STEPS.length
+    const pct = (state.stepIndex)/(n-1)*100
+    barEl.style.width = pct+"%"
+    const all = $$('.step', stepsEl)
+    all.forEach((el,i)=>{ el.style.display = i===state.stepIndex? 'block':'none' })
+  }
+
+  function next(){
+    state.stepIndex = Math.min(STEPS.length-1, state.stepIndex+1)
+    updateProgress()
+    if (STEPS[state.stepIndex].key==='tones') initToneFlow()
+    if (STEPS[state.stepIndex].key==='result') showResult()
+  }
+
+  function reset(){
+    state.stepIndex = 0
+    state.answers = []
+    freqIdx = 0
+    levelIdx = 0
+    updateProgress()
+  }
+
+  function bindStepHandlers(){
+    stepsEl.addEventListener('click', async (e)=>{
+      const t = e.target
+      if (t.matches('[data-next]')){
+        if (STEPS[state.stepIndex].key==='calib') try{ await state.ctx.resume() }catch{}
+        next()
+      }
+      if (t.matches('[data-playnoise]')){
+        ensureAudio();
+        if (state.noise) state.noise.stop()
+        state.noise = playPinkNoise()
+      }
+      if (t.matches('[data-stopnoise]')){
+        if (state.noise) state.noise.stop(); state.noise=null
+      }
+    })
+  }
+
+  function initToneFlow(){
+    $('#freqLabel').textContent = FREQS[freqIdx] + ' Hz'
+    $('#btnTone').disabled = false
+    $('#btnAgain').disabled = true
+    $('#heard').disabled = true
+    $('#noheard').disabled = true
+
+    $('#btnTone').onclick = async ()=>{
+      ensureAudio(); await state.ctx.resume()
+      playTone(FREQS[freqIdx], 1.1, levelIdx+1)
+      $('#btnAgain').disabled = false
+      $('#heard').disabled = false
+      $('#noheard').disabled = false
+    }
+    $('#btnAgain').onclick = ()=> playTone(FREQS[freqIdx], 1.1, levelIdx+1)
+
+    $('#heard').onclick = ()=>{
+      state.answers.push({freq:FREQS[freqIdx], level:levelIdx+1, heard:true})
+      nextFreq()
+    }
+    $('#noheard').onclick = ()=>{
+      // se não ouviu no nível atual, tentamos um nível acima (mais fácil) até 3 tentativas
+      if (levelIdx < 2){
+        levelIdx++
+        $('#freqLabel').textContent = FREQS[freqIdx] + ' Hz'
+        $('#btnAgain').click()
+      } else {
+        state.answers.push({freq:FREQS[freqIdx], level:levelIdx+1, heard:false})
+        nextFreq()
+      }
+    }
+  }
+
+  function nextFreq(){
+    levelIdx = 0
+    if (freqIdx < FREQS.length-1){
+      freqIdx++
+      $('#freqLabel').textContent = FREQS[freqIdx] + ' Hz'
+      $('#btnAgain').disabled = true
+      $('#heard').disabled = true
+      $('#noheard').disabled = true
+    } else {
+      // fim dos tons
+      state.stepIndex = STEPS.length-1
+      updateProgress()
+      showResult()
+    }
+  }
+
+  function computeScore(){
+    // regra simples: conta quantas frequências foram confirmadas (heard true em qualquer nível)
+    const byFreq = new Map()
+    state.answers.forEach(a=>{
+      const k = a.freq
+      const prev = byFreq.get(k)
+      byFreq.set(k, prev || a.heard)
+    })
+    const heardCount = [...byFreq.values()].filter(Boolean).length
+    return {heardCount, total:FREQS.length}
+  }
+
+  function showResult(){
+    const {heardCount, total} = computeScore()
+    const badge = $('#badge')
+    const summary = $('#summary')
+    badge.innerHTML = ''
+    summary.innerHTML = ''
+
+    let status='ok', title='Dentro do esperado'
+    if (heardCount===total-1){ status='warn'; title='Atenção: possível alteração leve' }
+    if (heardCount<=total-2){ status='error'; title='Sinal de alerta' }
+
+    const pill = document.createElement('span')
+    pill.className = `pill ${status}`
+    pill.textContent = title
+    badge.appendChild(pill)
+
+    const details = document.createElement('div')
+    details.className='card'
+    details.innerHTML = `
+      <p>Frequências detectadas: <strong>${heardCount}/${total}</strong>.</p>
+      <p class="muted">Este resultado é apenas indicativo. Recomendamos avaliação presencial completa.</p>`
+    summary.appendChild(details)
+
+    $('#agendar').onclick = ()=>{
+      // Substituir por link/rota real (WhatsApp, agenda online, etc.)
+      window.location.href = 'https://wa.me/5581982118213?text=Quero%20marcar%20uma%20avalia%C3%A7%C3%A3o%20auditiva.'
+    }
+    $('#refazer').onclick = ()=>{ reset() }
+
+    // Mostrar captação opcional
+    document.getElementById('lead').style.display = 'block'
+  }
+
+  // ===== Lead capture (exemplo) =====
+  document.getElementById('leadForm').addEventListener('submit', (e)=>{
+    e.preventDefault()
+    const data = Object.fromEntries(new FormData(e.target))
+    console.log('Lead enviado (exemplo):', data)
+    alert('Recebemos seus dados. Entraremos em contato. (Exemplo)')
+  })
+  document.getElementById('skipLead').onclick = ()=>{
+    document.getElementById('lead').style.display = 'none'
+  }
+
+  // ===== Consentimento simples =====
+  const consent = document.getElementById('consent')
+  const consentKey = 'audisonic_consent_v1'
+  function checkConsent(){
+    const v = localStorage.getItem(consentKey)
+    if (!v) consent.hidden = false
+  }
+  $('#accept').onclick = ()=>{ localStorage.setItem(consentKey,'yes'); consent.hidden=true }
+  $('#decline').onclick = ()=>{ localStorage.setItem(consentKey,'no'); consent.hidden=true }
+
+  // ===== CTA/Header =====
+  function start(){ state.started=true; mountSteps() }
+  document.getElementById('ctaStart').onclick = ()=>{ start() }
+  document.getElementById('startTop').onclick = ()=>{ start() }
+
+  // Boot
+  document.getElementById('year').textContent = new Date().getFullYear()
+  checkConsent()
+  mountSteps()
+  </script>
+</body>
+</html>
